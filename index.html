@@ -3,727 +3,1295 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Daily Routine</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<title>Daily Flow — Routine Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
   :root {
-    --bg:        #F4F1EC;
-    --surface:   #FFFFFF;
-    --border:    #E8E2D9;
-    --text:      #1C1917;
-    --muted:     #78716C;
-    --subtle:    #A8A29E;
-
-    --amber-bg:  #FFFBEB; --amber-acc: #D97706; --amber-light: #FEF3C7; --amber-border: #FCD34D;
-    --blue-bg:   #EFF6FF; --blue-acc:  #2563EB; --blue-light:  #DBEAFE; --blue-border:  #93C5FD;
-    --teal-bg:   #F0FDF4; --teal-acc:  #059669; --teal-light:  #D1FAE5; --teal-border:  #6EE7B7;
-    --coral-bg:  #FFF7ED; --coral-acc: #EA580C; --coral-light: #FFEDD5; --coral-border: #FDBA74;
-    --violet-bg: #F5F3FF; --violet-acc:#7C3AED; --violet-light:#EDE9FE; --violet-border:#C4B5FD;
+    --bg: #0a0b0e;
+    --surface: #111318;
+    --surface2: #191c24;
+    --surface3: #1f2330;
+    --border: rgba(255,255,255,0.07);
+    --gold: #d4a853;
+    --gold-dim: rgba(212,168,83,0.15);
+    --gold-glow: rgba(212,168,83,0.3);
+    --text: #e8e6e0;
+    --text-dim: #7a7870;
+    --text-mid: #a8a6a0;
+    --green: #4caf78;
+    --green-dim: rgba(76,175,120,0.15);
+    --red: #e05c5c;
+    --blue: #5b8dee;
+    --blue-dim: rgba(91,141,238,0.15);
+    --purple: #9b72cf;
+    --purple-dim: rgba(155,114,207,0.15);
   }
 
-  html { scroll-behavior: smooth; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
-    font-family: 'DM Sans', sans-serif;
     background: var(--bg);
     color: var(--text);
+    font-family: 'DM Sans', sans-serif;
     min-height: 100vh;
-    line-height: 1.6;
+    overflow-x: hidden;
   }
 
-  /* ── HEADER ── */
-  .site-header {
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 2px; }
+
+  /* HEADER */
+  .header {
     position: sticky;
     top: 0;
     z-index: 100;
-    box-shadow: 0 1px 12px rgba(0,0,0,0.06);
-  }
-  .header-inner {
-    max-width: 860px;
-    margin: 0 auto;
-    padding: 18px 24px 14px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-  .header-left h1 {
-    font-family: 'Playfair Display', serif;
-    font-size: 22px;
-    font-weight: 700;
-    color: var(--text);
-    letter-spacing: -0.3px;
-  }
-  .header-left p {
-    font-size: 12px;
-    color: var(--muted);
-    margin-top: 2px;
-    font-weight: 400;
-  }
-  .progress-wrap { flex: 1; min-width: 180px; max-width: 260px; }
-  .progress-label {
-    font-size: 11px;
-    color: var(--muted);
-    margin-bottom: 5px;
-    display: flex;
-    justify-content: space-between;
-    font-weight: 500;
-  }
-  .progress-bar {
-    height: 6px;
-    background: var(--border);
-    border-radius: 99px;
-    overflow: hidden;
-  }
-  .progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #059669, #10B981);
-    border-radius: 99px;
-    transition: width 0.5s cubic-bezier(.4,0,.2,1);
-    width: 0%;
-  }
-
-  /* ── TABS ── */
-  .tabs-wrap {
-    max-width: 860px;
-    margin: 28px auto 0;
-    padding: 0 24px;
-    display: flex;
-    gap: 8px;
-  }
-  .tab-btn {
-    padding: 10px 24px;
-    border-radius: 99px;
-    border: 1.5px solid var(--border);
-    background: var(--surface);
-    font-family: 'DM Sans', sans-serif;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--muted);
-    cursor: pointer;
-    transition: all 0.22s;
-  }
-  .tab-btn:hover { border-color: var(--blue-acc); color: var(--blue-acc); }
-  .tab-btn.active {
-    background: var(--text);
-    border-color: var(--text);
-    color: #fff;
-  }
-
-  /* ── MAIN ── */
-  .main {
-    max-width: 860px;
-    margin: 0 auto;
-    padding: 28px 24px 60px;
-  }
-
-  .day-panel { display: none; }
-  .day-panel.active { display: block; }
-
-  /* ── SECTION ── */
-  .section {
-    margin-bottom: 20px;
-    border-radius: 16px;
-    overflow: hidden;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-  }
-
-  .section-header {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px 18px;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-  .section-icon { font-size: 15px; }
-  .section-progress-mini {
-    margin-left: auto;
-    font-size: 10px;
-    font-weight: 500;
-    opacity: 0.75;
-  }
-
-  /* section color schemes */
-  .sec-morning  .section-header { background: var(--amber-light);  color: var(--amber-acc);  border-bottom: 1px solid var(--amber-border); }
-  .sec-work     .section-header { background: var(--blue-light);   color: var(--blue-acc);   border-bottom: 1px solid var(--blue-border); }
-  .sec-lunch    .section-header { background: var(--teal-light);   color: var(--teal-acc);   border-bottom: 1px solid var(--teal-border); }
-  .sec-evening  .section-header { background: var(--coral-light);  color: var(--coral-acc);  border-bottom: 1px solid var(--coral-border); }
-  .sec-night    .section-header { background: var(--violet-light); color: var(--violet-acc); border-bottom: 1px solid var(--violet-border); }
-
-  /* ── TASK ROW ── */
-  .task-row {
-    display: flex;
-    align-items: flex-start;
-    gap: 14px;
-    padding: 13px 18px;
+    background: rgba(10,11,14,0.85);
+    backdrop-filter: blur(20px);
     border-bottom: 1px solid var(--border);
-    cursor: pointer;
-    transition: background 0.14s;
-    user-select: none;
-  }
-  .task-row:last-child { border-bottom: none; }
-  .task-row:hover { background: #FAFAF8; }
-  .task-row.done { opacity: 0.45; }
-  .task-row.done .task-name { text-decoration: line-through; color: var(--muted); }
-
-  .task-check {
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    border: 2px solid var(--border);
-    flex-shrink: 0;
-    margin-top: 2px;
+    padding: 0 2rem;
     display: flex;
     align-items: center;
-    justify-content: center;
-    transition: all 0.2s;
-    background: transparent;
-  }
-  .task-row.done .task-check {
-    background: #059669;
-    border-color: #059669;
-  }
-  .check-svg { display: none; }
-  .task-row.done .check-svg { display: block; }
-
-  .task-time {
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--muted);
-    min-width: 62px;
-    padding-top: 3px;
-    letter-spacing: 0.02em;
+    justify-content: space-between;
+    height: 64px;
   }
 
-  .task-body { flex: 1; }
-  .task-name { font-size: 14px; font-weight: 400; color: var(--text); line-height: 1.45; }
-
-  .badge {
-    display: inline-block;
-    margin-top: 4px;
-    font-size: 10px;
-    font-weight: 600;
-    padding: 2px 9px;
-    border-radius: 99px;
-    letter-spacing: 0.04em;
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--text);
   }
-  .badge-health  { background: #D1FAE5; color: #065F46; }
-  .badge-fitness { background: #DCFCE7; color: #166534; }
-  .badge-work    { background: #DBEAFE; color: #1E40AF; }
-  .badge-focus   { background: #EDE9FE; color: #5B21B6; }
-  .badge-prod    { background: #FEF9C3; color: #713F12; }
-  .badge-sleep   { background: #F3E8FF; color: #6B21A8; }
-  .badge-relax   { background: #FFEDD5; color: #9A3412; }
-  .badge-growth  { background: #D1FAE5; color: #065F46; }
+  .logo span { color: var(--gold); }
 
-  /* ── CURRENT TIME INDICATOR ── */
-  .task-row.current-time {
-    background: #FFFBEB;
-    border-left: 3px solid #D97706;
-  }
-  .task-row.current-time .task-time { color: #D97706; }
-
-  /* ── TIP BOX ── */
-  .tip-box {
-    margin-top: 24px;
-    background: #FFFBEB;
-    border: 1px solid #FDE68A;
-    border-left: 4px solid #F59E0B;
-    border-radius: 12px;
-    padding: 14px 18px;
+  .header-center {
     display: flex;
-    gap: 10px;
-    align-items: flex-start;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--text-mid);
   }
-  .tip-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
-  .tip-text { font-size: 13px; color: #78350F; line-height: 1.55; }
-  .tip-text strong { font-weight: 600; }
+  .live-dot {
+    width: 6px; height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.7); }
+  }
 
-  /* ── STATS ROW ── */
+  .header-actions { display: flex; gap: 0.75rem; align-items: center; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 1.1rem;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-mid);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { background: var(--surface2); color: var(--text); }
+
+  .btn-focus {
+    background: linear-gradient(135deg, var(--gold), #c49040);
+    color: #0a0b0e;
+    font-weight: 600;
+    box-shadow: 0 0 20px var(--gold-glow);
+  }
+  .btn-focus:hover { transform: translateY(-1px); box-shadow: 0 4px 30px var(--gold-glow); }
+
+  /* NAV TABS */
+  .nav-tabs {
+    display: flex;
+    gap: 0;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+  }
+  .tab {
+    padding: 0.85rem 1.5rem;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-dim);
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .tab:hover { color: var(--text-mid); }
+  .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  /* MAIN */
+  .main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  /* PAGE sections */
+  .page { display: none; animation: fadeIn 0.3s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* DAY HEADER */
+  .day-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    gap: 1rem;
+  }
+  .day-title { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 700; line-height: 1.1; }
+  .day-subtitle { color: var(--text-dim); font-size: 0.9rem; margin-top: 0.3rem; }
+
+  /* PROGRESS RING */
+  .progress-widget {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .ring-wrap { position: relative; width: 80px; height: 80px; }
+  .ring-svg { transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: var(--surface3); stroke-width: 5; }
+  .ring-progress {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 5;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.8s cubic-bezier(0.4,0,0.2,1);
+    filter: drop-shadow(0 0 6px var(--gold-glow));
+  }
+  .ring-text {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .ring-pct { font-family: 'JetBrains Mono', monospace; font-size: 1rem; font-weight: 500; color: var(--gold); }
+  .ring-label { font-size: 0.55rem; color: var(--text-dim); letter-spacing: 0.05em; text-transform: uppercase; }
+  .progress-meta { font-size: 0.75rem; color: var(--text-dim); text-align: center; }
+
+  /* STATS ROW */
   .stats-row {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-    gap: 12px;
-    margin-bottom: 24px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
   }
   .stat-card {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 14px 16px;
-    text-align: center;
+    border-radius: 12px;
+    padding: 1.2rem;
+    transition: border-color 0.2s;
   }
-  .stat-value {
+  .stat-card:hover { border-color: rgba(255,255,255,0.12); }
+  .stat-label { font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.5rem; }
+  .stat-value { font-family: 'JetBrains Mono', monospace; font-size: 1.6rem; font-weight: 500; }
+  .stat-sub { font-size: 0.72rem; color: var(--text-dim); margin-top: 0.2rem; }
+  .stat-green { color: var(--green); }
+  .stat-gold { color: var(--gold); }
+  .stat-blue { color: var(--blue); }
+  .stat-purple { color: var(--purple); }
+
+  /* SECTION GROUP */
+  .section-group { margin-bottom: 2rem; }
+  .section-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-dim);
+    margin-bottom: 0.75rem;
+    padding-left: 0.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ROUTINE ITEM */
+  .routine-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 1.1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 0.5rem;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .routine-item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: transparent;
+    transition: all 0.3s;
+    border-radius: 0 2px 2px 0;
+  }
+  .routine-item:hover { border-color: rgba(255,255,255,0.12); background: var(--surface2); }
+  .routine-item.is-now { border-color: rgba(212,168,83,0.3); background: var(--gold-dim); }
+  .routine-item.is-now::before { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+  .routine-item.done { opacity: 0.55; }
+  .routine-item.done::before { background: var(--green); }
+  .routine-item.done .item-task { text-decoration: line-through; color: var(--text-dim); }
+
+  .check-box {
+    width: 20px; height: 20px;
+    border-radius: 6px;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    background: transparent;
+  }
+  .routine-item.done .check-box {
+    background: var(--green);
+    border-color: var(--green);
+  }
+  .check-icon { display: none; font-size: 0.75rem; }
+  .routine-item.done .check-icon { display: block; color: white; }
+
+  .item-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    width: 60px;
+    flex-shrink: 0;
+  }
+  .routine-item.is-now .item-time { color: var(--gold); }
+
+  .item-task {
+    flex: 1;
+    font-size: 0.88rem;
+    font-weight: 400;
+    transition: color 0.2s;
+  }
+
+  .item-tag {
+    font-size: 0.65rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 20px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
+  }
+  .tag-health { background: rgba(76,175,120,0.15); color: var(--green); }
+  .tag-focus { background: var(--gold-dim); color: var(--gold); }
+  .tag-fitness { background: rgba(91,141,238,0.15); color: var(--blue); }
+  .tag-productivity { background: var(--purple-dim); color: var(--purple); }
+  .tag-sleep { background: rgba(90,100,150,0.2); color: #8899cc; }
+
+  .now-badge {
+    font-size: 0.6rem;
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    background: var(--gold);
+    color: #0a0b0e;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    animation: nowPulse 2s ease infinite;
+  }
+  @keyframes nowPulse {
+    0%,100% { box-shadow: 0 0 0 0 var(--gold-glow); }
+    50% { box-shadow: 0 0 0 4px transparent; }
+  }
+
+  /* FOCUS MODE OVERLAY */
+  .focus-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(6,7,9,0.97);
+    backdrop-filter: blur(30px);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    animation: fadeInFull 0.4s ease;
+  }
+  .focus-overlay.open { display: flex; }
+  @keyframes fadeInFull { from { opacity: 0; } to { opacity: 1; } }
+
+  .focus-inner { text-align: center; width: 100%; max-width: 520px; padding: 2rem; }
+
+  .focus-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    margin-bottom: 2rem;
+    opacity: 0.8;
+  }
+
+  .focus-task-display {
     font-family: 'Playfair Display', serif;
-    font-size: 26px;
+    font-size: 1.8rem;
     font-weight: 700;
     color: var(--text);
+    margin-bottom: 2.5rem;
+    line-height: 1.3;
+    min-height: 2.5em;
+  }
+  .focus-task-display .placeholder-text { color: var(--text-dim); font-style: italic; font-size: 1.2rem; }
+
+  /* BIG TIMER */
+  .focus-timer {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 5rem;
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    margin-bottom: 0.5rem;
     line-height: 1;
+    position: relative;
   }
-  .stat-label {
-    font-size: 11px;
-    color: var(--muted);
-    margin-top: 4px;
-    font-weight: 500;
+  .focus-timer::after {
+    content: '';
+    position: absolute;
+    bottom: -8px; left: 50%;
+    transform: translateX(-50%);
+    width: 60px; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .focus-timer.running { color: var(--gold); animation: timerGlow 2s ease infinite; }
+  @keyframes timerGlow {
+    0%,100% { text-shadow: 0 0 20px var(--gold-glow); }
+    50% { text-shadow: 0 0 40px var(--gold-glow), 0 0 80px rgba(212,168,83,0.1); }
   }
 
-  /* ── RESET BTN ── */
-  .reset-btn {
-    display: block;
-    margin: 20px auto 0;
-    padding: 9px 24px;
-    border: 1.5px solid var(--border);
-    border-radius: 99px;
+  .focus-status {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    margin-top: 1.2rem;
+    margin-bottom: 2rem;
+    height: 1em;
+  }
+
+  /* FOCUS TASK INPUT */
+  .focus-input-area {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.5rem;
+  }
+  .focus-input {
+    flex: 1;
     background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
     font-family: 'DM Sans', sans-serif;
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--muted);
+    font-size: 0.9rem;
+    padding: 0.5rem 0.5rem;
+  }
+  .focus-input::placeholder { color: var(--text-dim); }
+  .focus-input-btn {
+    background: var(--gold-dim);
+    border: 1px solid rgba(212,168,83,0.3);
+    color: var(--gold);
+    border-radius: 8px;
+    padding: 0.4rem 0.9rem;
     cursor: pointer;
-    transition: all 0.18s;
+    font-size: 0.8rem;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
   }
-  .reset-btn:hover { border-color: #E53E3E; color: #E53E3E; }
+  .focus-input-btn:hover { background: rgba(212,168,83,0.25); }
 
-  /* ── ANIMATIONS ── */
-  @keyframes fadeSlideIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to   { opacity: 1; transform: translateY(0); }
+  /* FOCUS CONTROLS */
+  .focus-controls {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+    margin-bottom: 2.5rem;
   }
-  .section {
-    animation: fadeSlideIn 0.4s ease both;
+  .btn-control {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-mid);
+    cursor: pointer;
+    font-size: 1.2rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
   }
-  .section:nth-child(1) { animation-delay: 0.05s; }
-  .section:nth-child(2) { animation-delay: 0.10s; }
-  .section:nth-child(3) { animation-delay: 0.15s; }
-  .section:nth-child(4) { animation-delay: 0.20s; }
-  .section:nth-child(5) { animation-delay: 0.25s; }
-  .section:nth-child(6) { animation-delay: 0.30s; }
+  .btn-control:hover { background: var(--surface2); border-color: rgba(255,255,255,0.15); color: var(--text); transform: scale(1.05); }
+  .btn-control.primary {
+    width: 64px; height: 64px;
+    background: linear-gradient(135deg, var(--gold), #c49040);
+    border-color: transparent;
+    color: #0a0b0e;
+    font-size: 1.4rem;
+    box-shadow: 0 0 25px var(--gold-glow);
+  }
+  .btn-control.primary:hover { box-shadow: 0 0 40px var(--gold-glow); transform: scale(1.08); }
+  .btn-control.danger { border-color: rgba(224,92,92,0.3); color: var(--red); }
+  .btn-control.danger:hover { background: rgba(224,92,92,0.1); }
 
-  /* ── FOOTER ── */
-  .footer {
-    text-align: center;
-    padding: 20px;
-    font-size: 11px;
-    color: var(--subtle);
+  /* FOCUS LOG */
+  .focus-log {
+    max-height: 180px;
+    overflow-y: auto;
+    text-align: left;
+  }
+  .focus-log-title {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    margin-bottom: 0.75rem;
+  }
+  .log-entry {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 0.9rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 0.4rem;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+  .log-entry-task { flex: 1; font-size: 0.82rem; color: var(--text); }
+  .log-entry-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--green);
+    background: var(--green-dim);
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
   }
 
-  @media (max-width: 600px) {
-    .header-inner { flex-direction: column; align-items: flex-start; }
-    .progress-wrap { max-width: 100%; width: 100%; }
-    .task-time { min-width: 52px; }
+  .close-focus {
+    position: absolute;
+    top: 1.5rem; right: 1.5rem;
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 1.1rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
   }
+  .close-focus:hover { background: var(--surface2); color: var(--text); }
+
+  /* STATS PAGE */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .big-stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem;
+  }
+  .big-stat-label { font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.75rem; }
+  .big-stat-value { font-family: 'Playfair Display', serif; font-size: 2.5rem; font-weight: 700; }
+  .big-stat-sub { font-size: 0.8rem; color: var(--text-dim); margin-top: 0.3rem; }
+
+  /* WEEK HEATMAP */
+  .heatmap-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .heatmap-title { font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1rem; }
+  .heatmap-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.5rem;
+  }
+  .heatmap-day { text-align: center; }
+  .heatmap-day-name { font-size: 0.65rem; color: var(--text-dim); margin-bottom: 0.4rem; }
+  .heatmap-cell {
+    height: 40px;
+    border-radius: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+    transition: all 0.2s;
+    cursor: default;
+  }
+  .heatmap-cell[data-pct="0"] { background: var(--surface2); }
+  .heatmap-cell[data-pct="low"] { background: rgba(212,168,83,0.1); border-color: rgba(212,168,83,0.2); color: var(--gold); }
+  .heatmap-cell[data-pct="mid"] { background: rgba(212,168,83,0.2); border-color: rgba(212,168,83,0.35); color: var(--gold); }
+  .heatmap-cell[data-pct="high"] { background: rgba(212,168,83,0.4); border-color: rgba(212,168,83,0.5); color: var(--gold); box-shadow: 0 0 8px var(--gold-glow); }
+
+  .focus-history-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem;
+  }
+  .focus-history-title { font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1rem; }
+  .no-data { color: var(--text-dim); font-size: 0.85rem; text-align: center; padding: 2rem; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.8rem 1.2rem;
+    font-size: 0.85rem;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    z-index: 9998;
+    transform: translateY(10px);
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast-icon { font-size: 1rem; }
+
+  /* RESPONSIVE */
+  @media (max-width: 700px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .stats-grid { grid-template-columns: 1fr; }
+    .focus-timer { font-size: 3.5rem; }
+    .main { padding: 1rem; }
+    .day-title { font-size: 1.6rem; }
+  }
+
+  /* Breathing animation for focus bg */
+  @keyframes breathe {
+    0%,100% { transform: scale(1); opacity: 0.04; }
+    50% { transform: scale(1.05); opacity: 0.07; }
+  }
+  .focus-bg-orb {
+    position: fixed;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--gold) 0%, transparent 70%);
+    filter: blur(80px);
+    opacity: 0.05;
+    pointer-events: none;
+    animation: breathe 4s ease infinite;
+  }
+  .orb1 { top: -100px; left: -100px; }
+  .orb2 { bottom: -100px; right: -100px; animation-delay: 2s; }
+
+  /* Empty focus sessions */
+  .empty-icon { font-size: 2rem; margin-bottom: 0.5rem; display: block; }
 </style>
 </head>
 <body>
 
-<header class="site-header">
-  <div class="header-inner">
-    <div class="header-left">
-      <h1>My Daily Routine</h1>
-      <p id="greeting">Remote Job &nbsp;•&nbsp; 9 AM – 6 PM &nbsp;•&nbsp; Mon–Fri &amp; Weekends</p>
+<div class="focus-overlay" id="focusOverlay">
+  <div class="focus-bg-orb orb1"></div>
+  <div class="focus-bg-orb orb2"></div>
+  <button class="close-focus" onclick="closeFocus()">✕</button>
+  <div class="focus-inner">
+    <div class="focus-label">⚡ Focus Mode</div>
+    <div class="focus-task-display" id="focusTaskDisplay">
+      <span class="placeholder-text">Set a task to begin your session</span>
     </div>
-    <div class="progress-wrap">
-      <div class="progress-label">
-        <span id="prog-label">0 of 0 done</span>
-        <span id="prog-pct">0%</span>
-      </div>
-      <div class="progress-bar">
-        <div class="progress-fill" id="prog-fill"></div>
-      </div>
+    <div class="focus-timer" id="focusTimer">00:00:00</div>
+    <div class="focus-status" id="focusStatus">Ready — set a task and hit play</div>
+
+    <div class="focus-input-area">
+      <input type="text" class="focus-input" id="focusTaskInput" placeholder="What are you working on?" maxlength="80">
+      <button class="focus-input-btn" onclick="setFocusTask()">Set Task</button>
     </div>
+
+    <div class="focus-controls">
+      <button class="btn-control danger" title="Reset" onclick="resetFocus()">↺</button>
+      <button class="btn-control primary" id="focusPlayBtn" onclick="toggleFocus()">▶</button>
+      <button class="btn-control" title="Complete & Log" onclick="completeFocusSession()">✓</button>
+    </div>
+
+    <div class="focus-log">
+      <div class="focus-log-title">Session Log</div>
+      <div id="sessionLogList"></div>
+    </div>
+  </div>
+</div>
+
+<header class="header">
+  <div class="logo">Daily<span>Flow</span></div>
+  <div class="header-center">
+    <div class="live-dot"></div>
+    <span id="headerTime">--:-- --</span>
+    <span style="color:var(--border)">|</span>
+    <div id="syncDot" style="width:6px;height:6px;border-radius:50%;background:var(--gold);transition:background 0.4s"></div>
+    <span id="syncLabel" style="font-size:0.72rem;color:var(--text-dim)">Connecting…</span>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-ghost" onclick="resetToday()">Reset Day</button>
+    <button class="btn btn-focus" onclick="openFocus()">⚡ Focus Mode</button>
   </div>
 </header>
 
-<div class="tabs-wrap">
-  <button class="tab-btn active" onclick="switchTab('weekday')">Mon – Fri &nbsp; Workday</button>
-  <button class="tab-btn" onclick="switchTab('weekend')">Sat – Sun &nbsp; Weekend</button>
-</div>
+<nav class="nav-tabs">
+  <div class="tab active" onclick="switchTab('today')">📅 Today</div>
+  <div class="tab" onclick="switchTab('stats')">📊 Statistics</div>
+</nav>
 
 <main class="main">
 
-  <!-- ── WEEKDAY ── -->
-  <div class="day-panel active" id="panel-weekday">
+  <!-- TODAY PAGE -->
+  <div class="page active" id="page-today">
+    <div class="day-header">
+      <div>
+        <div class="day-title" id="dayTitle">Monday</div>
+        <div class="day-subtitle" id="daySubtitle">Loading your schedule...</div>
+      </div>
+      <div class="progress-widget">
+        <div class="ring-wrap">
+          <svg class="ring-svg" width="80" height="80" viewBox="0 0 80 80">
+            <circle class="ring-bg" cx="40" cy="40" r="34"/>
+            <circle class="ring-progress" id="ringProgress" cx="40" cy="40" r="34"
+              stroke-dasharray="213.6"
+              stroke-dashoffset="213.6"/>
+          </svg>
+          <div class="ring-text">
+            <div class="ring-pct" id="ringPct">0%</div>
+            <div class="ring-label">Done</div>
+          </div>
+        </div>
+        <div class="progress-meta" id="progressMeta">0 / 0 tasks</div>
+      </div>
+    </div>
+
     <div class="stats-row">
-      <div class="stat-card"><div class="stat-value">9h</div><div class="stat-label">Work hours</div></div>
-      <div class="stat-card"><div class="stat-value">7.5h</div><div class="stat-label">Sleep target</div></div>
-      <div class="stat-card"><div class="stat-value">20m</div><div class="stat-label">Daily walk</div></div>
-      <div class="stat-card"><div class="stat-value">3</div><div class="stat-label">Tea breaks</div></div>
-    </div>
-
-    <div class="section sec-morning">
-      <div class="section-header">
-        <span class="section-icon">☀️</span> Morning
-        <span class="section-progress-mini" id="sp-wd-morning"></span>
+      <div class="stat-card">
+        <div class="stat-label">Completed</div>
+        <div class="stat-value stat-green" id="statDone">0</div>
+        <div class="stat-sub">tasks today</div>
       </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">9:00 AM</div>
-        <div class="task-body"><div class="task-name">Wake up and freshen up</div></div>
+      <div class="stat-card">
+        <div class="stat-label">Remaining</div>
+        <div class="stat-value stat-gold" id="statRemain">0</div>
+        <div class="stat-sub">tasks left</div>
       </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">9:15 AM</div>
-        <div class="task-body"><div class="task-name">Light breakfast — eggs, toast, or fruit. Please don't skip!</div><span class="badge badge-health">Health tip</span></div>
+      <div class="stat-card">
+        <div class="stat-label">Focus Time</div>
+        <div class="stat-value stat-blue" id="statFocus">0m</div>
+        <div class="stat-sub">today's sessions</div>
       </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">9:30 AM</div>
-        <div class="task-body"><div class="task-name">Morning tea or coffee to kickstart the day ☕</div></div>
+      <div class="stat-card">
+        <div class="stat-label">Streak</div>
+        <div class="stat-value stat-purple" id="statStreak">0</div>
+        <div class="stat-sub">days in a row</div>
       </div>
     </div>
 
-    <div class="section sec-work">
-      <div class="section-header">
-        <span class="section-icon">💻</span> Work Block 1
-        <span class="section-progress-mini" id="sp-wd-work1"></span>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">9:30 AM</div>
-        <div class="task-body"><div class="task-name">Log in — review emails and write down your top 3 tasks</div><span class="badge badge-work">Pro tip</span></div>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">9:45 AM</div>
-        <div class="task-body"><div class="task-name">Deep focused work — phone away, zero distractions</div><span class="badge badge-focus">Focus mode</span></div>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">11:30 AM</div>
-        <div class="task-body"><div class="task-name">Short tea break + stand up and stretch for 5 minutes</div></div>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">11:45 AM</div>
-        <div class="task-body"><div class="task-name">Second focused work block</div></div>
-      </div>
-    </div>
-
-    <div class="section sec-lunch">
-      <div class="section-header">
-        <span class="section-icon">🥗</span> Lunch Break
-        <span class="section-progress-mini" id="sp-wd-lunch"></span>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">1:00 PM</div>
-        <div class="task-body"><div class="task-name">Lunch — proper meal, step completely away from the screen</div><span class="badge badge-health">Health tip</span></div>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">1:30 PM</div>
-        <div class="task-body"><div class="task-name">20-min walk outside — your only exercise for the day, make it count</div><span class="badge badge-fitness">Fitness</span></div>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">1:50 PM</div>
-        <div class="task-body"><div class="task-name">Back to desk — quick review of afternoon task list</div></div>
-      </div>
-    </div>
-
-    <div class="section sec-work">
-      <div class="section-header">
-        <span class="section-icon">💻</span> Work Block 2
-        <span class="section-progress-mini" id="sp-wd-work2"></span>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">2:00 PM</div>
-        <div class="task-body"><div class="task-name">Afternoon work — meetings, calls, and collaborative tasks</div></div>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">3:30 PM</div>
-        <div class="task-body"><div class="task-name">Tea or coffee break — 10 minutes away from the screen ☕</div></div>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">3:40 PM</div>
-        <div class="task-body"><div class="task-name">Final focused push — wrap up all deliverables</div></div>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">5:45 PM</div>
-        <div class="task-body"><div class="task-name">Review what you completed, jot down tomorrow's priorities</div><span class="badge badge-prod">Productivity</span></div>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">6:00 PM</div>
-        <div class="task-body"><div class="task-name">Log off — close the laptop. Work is done for today! 🎉</div></div>
-      </div>
-    </div>
-
-    <div class="section sec-evening">
-      <div class="section-header">
-        <span class="section-icon">🌇</span> Evening
-        <span class="section-progress-mini" id="sp-wd-evening"></span>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">6:00 PM</div>
-        <div class="task-body"><div class="task-name">Change clothes and freshen up — mentally signal the end of work</div></div>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">6:30 PM</div>
-        <div class="task-body"><div class="task-name">Dinner with family</div></div>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">7:15 PM</div>
-        <div class="task-body"><div class="task-name">Free time — call your GF, gaming, or browse social media</div><span class="badge badge-relax">You earned it</span></div>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">9:30 PM</div>
-        <div class="task-body"><div class="task-name">Start winding down — lower your screen brightness</div><span class="badge badge-sleep">Sleep tip</span></div>
-      </div>
-    </div>
-
-    <div class="section sec-night">
-      <div class="section-header">
-        <span class="section-icon">🌙</span> Night
-        <span class="section-progress-mini" id="sp-wd-night"></span>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">10:00 PM</div>
-        <div class="task-body"><div class="task-name">Light entertainment or casual chat</div></div>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">11:30 PM</div>
-        <div class="task-body"><div class="task-name">Put the phone down and dim the lights</div><span class="badge badge-sleep">Sleep tip</span></div>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">12:00 AM</div>
-        <div class="task-body"><div class="task-name">Read a few pages or just relax — no more screens</div></div>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">12:30 AM</div>
-        <div class="task-body"><div class="task-name">Target sleep time — aim for 7–8 hrs before your 9 AM wake-up</div><span class="badge badge-health">Health tip</span></div>
-      </div>
-    </div>
-
-    <div class="tip-box">
-      <div class="tip-icon">💡</div>
-      <div class="tip-text"><strong>Breakfast reminder:</strong> Since you skip breakfast and sleep around 1 AM, your body goes 12+ hours without fuel. Even just eggs and toast takes 10 minutes and will noticeably boost your energy and focus during work hours.</div>
-    </div>
-    <button class="reset-btn" onclick="resetPanel('weekday')">Reset all tasks</button>
+    <div id="routineContainer"></div>
   </div>
 
-
-  <!-- ── WEEKEND ── -->
-  <div class="day-panel" id="panel-weekend">
-    <div class="stats-row">
-      <div class="stat-card"><div class="stat-value">2</div><div class="stat-label">Days off</div></div>
-      <div class="stat-card"><div class="stat-value">30m</div><div class="stat-label">Morning walk</div></div>
-      <div class="stat-card"><div class="stat-value">1h</div><div class="stat-label">Skill building</div></div>
-      <div class="stat-card"><div class="stat-value">8h</div><div class="stat-label">Sleep target</div></div>
-    </div>
-
-    <div class="section sec-morning">
-      <div class="section-header">
-        <span class="section-icon">☀️</span> Morning
-        <span class="section-progress-mini" id="sp-we-morning"></span>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">9:30 AM</div>
-        <div class="task-body"><div class="task-name">Wake up naturally — no alarm on weekends</div></div>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">9:30 AM</div>
-        <div class="task-body"><div class="task-name">Freshen up at a relaxed pace</div></div>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">10:00 AM</div>
-        <div class="task-body"><div class="task-name">Full leisurely breakfast — enjoy a proper meal with tea ☕</div><span class="badge badge-health">Health tip</span></div>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">10:30 AM</div>
-        <div class="task-body"><div class="task-name">30-min morning walk outside — your weekend exercise</div><span class="badge badge-fitness">Fitness</span></div>
+  <!-- STATS PAGE -->
+  <div class="page" id="page-stats">
+    <div class="day-header">
+      <div>
+        <div class="day-title">Statistics</div>
+        <div class="day-subtitle">Your routine performance over time</div>
       </div>
     </div>
 
-    <div class="section sec-work">
-      <div class="section-header">
-        <span class="section-icon">🛒</span> Mid-Morning
-        <span class="section-progress-mini" id="sp-we-midmorning"></span>
+    <div class="stats-grid">
+      <div class="big-stat">
+        <div class="big-stat-label">Best Streak</div>
+        <div class="big-stat-value stat-gold" id="bigBestStreak">0</div>
+        <div class="big-stat-sub">days in a row</div>
       </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">11:00 AM</div>
-        <div class="task-body"><div class="task-name">Personal errands, chores, or grocery run</div></div>
+      <div class="big-stat">
+        <div class="big-stat-label">Total Focus Time</div>
+        <div class="big-stat-value stat-blue" id="bigTotalFocus">0h 0m</div>
+        <div class="big-stat-sub">all sessions combined</div>
       </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">12:00 PM</div>
-        <div class="task-body"><div class="task-name">Free time — scroll, game, or call your GF</div><span class="badge badge-relax">Relax</span></div>
+      <div class="big-stat">
+        <div class="big-stat-label">Total Sessions</div>
+        <div class="big-stat-value stat-purple" id="bigSessions">0</div>
+        <div class="big-stat-sub">focus sessions logged</div>
       </div>
-    </div>
-
-    <div class="section sec-lunch">
-      <div class="section-header">
-        <span class="section-icon">🎮</span> Afternoon
-        <span class="section-progress-mini" id="sp-we-afternoon"></span>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">1:00 PM</div>
-        <div class="task-body"><div class="task-name">Lunch</div></div>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">2:00 PM</div>
-        <div class="task-body"><div class="task-name">Gaming, social media, and quality time with your GF</div></div>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">4:00 PM</div>
-        <div class="task-body"><div class="task-name">1 hour of skill building — online course, reading, or a new hobby</div><span class="badge badge-growth">Growth</span></div>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">5:00 PM</div>
-        <div class="task-body"><div class="task-name">Go outside — evening walk or a short outing</div><span class="badge badge-fitness">Fitness</span></div>
+      <div class="big-stat">
+        <div class="big-stat-label">Tasks Completed</div>
+        <div class="big-stat-value stat-green" id="bigTasksDone">0</div>
+        <div class="big-stat-sub">routine tasks checked off</div>
       </div>
     </div>
 
-    <div class="section sec-evening">
-      <div class="section-header">
-        <span class="section-icon">🌇</span> Evening
-        <span class="section-progress-mini" id="sp-we-evening"></span>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">7:00 PM</div>
-        <div class="task-body"><div class="task-name">Dinner with family</div></div>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">8:00 PM</div>
-        <div class="task-body"><div class="task-name">Family time, chill, or a favourite show</div></div>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">10:00 PM</div>
-        <div class="task-body"><div class="task-name">GF call or light entertainment</div></div>
-      </div>
+    <div class="heatmap-card">
+      <div class="heatmap-title">This Week's Completion</div>
+      <div class="heatmap-grid" id="heatmapGrid"></div>
     </div>
 
-    <div class="section sec-night">
-      <div class="section-header">
-        <span class="section-icon">🌙</span> Night
-        <span class="section-progress-mini" id="sp-we-night"></span>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">11:30 PM</div>
-        <div class="task-body"><div class="task-name">Wind down — reduce screen brightness</div><span class="badge badge-sleep">Sleep tip</span></div>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">12:30 AM</div>
-        <div class="task-body"><div class="task-name">Quick prep for the week — set Monday's top 3 tasks</div><span class="badge badge-prod">Productivity</span></div>
-      </div>
-      <div class="task-row" onclick="toggle(this)">
-        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-        <div class="task-time">1:00 AM</div>
-        <div class="task-body"><div class="task-name">Sleep — recharge fully for the week ahead 😴</div><span class="badge badge-health">Health tip</span></div>
-      </div>
+    <div class="focus-history-card">
+      <div class="focus-history-title">Recent Focus Sessions</div>
+      <div id="focusHistoryList"></div>
     </div>
-
-    <div class="tip-box">
-      <div class="tip-icon">💡</div>
-      <div class="tip-text"><strong>Weekend goal:</strong> Use Saturday and Sunday to recharge, but keep some structure. The 1-hour skill building slot and morning walk will compound over time into massive personal growth — even if it doesn't feel like much right now.</div>
-    </div>
-    <button class="reset-btn" onclick="resetPanel('weekend')">Reset all tasks</button>
   </div>
 
 </main>
 
-<footer class="footer">
-  Built just for you &nbsp;•&nbsp; Remote Job Holder &nbsp;•&nbsp; 9–6 Mon–Fri
-</footer>
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toastIcon">✓</span>
+  <span id="toastMsg">Done!</span>
+</div>
 
-<script>
-  let curTab = 'weekday';
+<script type="module">
+// ===================== FIREBASE SETUP =====================
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-database.js";
 
-  function switchTab(tab) {
-    curTab = tab;
-    document.querySelectorAll('.tab-btn').forEach((b,i) => {
-      b.classList.toggle('active', (i===0&&tab==='weekday')||(i===1&&tab==='weekend'));
+const firebaseConfig = {
+  apiKey: "AIzaSyAn2VCE5MBj159p5WiDM0uUSqHrj8QapQc",
+  authDomain: "routine-b3eb4.firebaseapp.com",
+  databaseURL: "https://routine-b3eb4-default-rtdb.firebaseio.com",
+  projectId: "routine-b3eb4",
+  storageBucket: "routine-b3eb4.firebasestorage.app",
+  messagingSenderId: "677578446220",
+  appId: "1:677578446220:web:0f19c3358073d5b13772a9",
+  measurementId: "G-63N2VG96WT"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const STATE_REF = ref(db, 'dailyflow/state');
+
+// Sync status indicator
+function setSyncStatus(status) {
+  const dot = document.getElementById('syncDot');
+  const label = document.getElementById('syncLabel');
+  if (!dot) return;
+  if (status === 'synced')  { dot.style.background = 'var(--green)';  label.textContent = 'Synced'; }
+  if (status === 'syncing') { dot.style.background = 'var(--gold)';   label.textContent = 'Syncing…'; }
+  if (status === 'offline') { dot.style.background = 'var(--red)';    label.textContent = 'Offline'; }
+}
+
+// ===================== DATA =====================
+const WEEKDAY_ROUTINE = [
+  { time: '9:00 AM',  task: 'Wake up and freshen up', tag: null, section: 'Morning' },
+  { time: '9:15 AM',  task: 'Light breakfast — eggs, toast, or fruit (do not skip!)', tag: 'health', section: 'Morning' },
+  { time: '9:30 AM',  task: 'Morning tea or coffee to kickstart the day', tag: null, section: 'Morning' },
+  { time: '9:30 AM',  task: 'Log in — review emails and write down top 3 tasks for the day', tag: 'productivity', section: 'Work Block 1' },
+  { time: '9:45 AM',  task: 'Deep focused work — phone away, zero distractions', tag: 'focus', section: 'Work Block 1' },
+  { time: '11:30 AM', task: 'Short tea break + stand up and stretch for 5 minutes', tag: null, section: 'Work Block 1' },
+  { time: '11:45 AM', task: 'Second focused work block', tag: 'focus', section: 'Work Block 1' },
+  { time: '1:00 PM',  task: 'Lunch — proper meal, step away from the screen', tag: 'health', section: 'Lunch Break' },
+  { time: '1:30 PM',  task: '20-min walk outside — your daily light exercise', tag: 'fitness', section: 'Lunch Break' },
+  { time: '1:50 PM',  task: 'Back to desk — quick review of afternoon tasks', tag: null, section: 'Lunch Break' },
+  { time: '2:00 PM',  task: 'Afternoon work — meetings, calls, and collaborative tasks', tag: null, section: 'Work Block 2' },
+  { time: '3:30 PM',  task: 'Tea or coffee break (10 min)', tag: null, section: 'Work Block 2' },
+  { time: '3:40 PM',  task: 'Final focused push — complete and wrap up deliverables', tag: 'focus', section: 'Work Block 2' },
+  { time: '5:45 PM',  task: "Review completed tasks, jot down tomorrow's priorities", tag: 'productivity', section: 'Work Block 2' },
+  { time: '6:00 PM',  task: 'Log off — close the laptop, work is done for today!', tag: null, section: 'Work Block 2' },
+  { time: '6:00 PM',  task: 'Change clothes and freshen up — mentally end the workday', tag: null, section: 'Evening' },
+  { time: '6:30 PM',  task: 'Dinner with family', tag: 'health', section: 'Evening' },
+  { time: '7:15 PM',  task: 'Free time — call your GF, gaming, or social media', tag: null, section: 'Evening' },
+  { time: '9:30 PM',  task: 'Start winding down — lower screen brightness', tag: 'sleep', section: 'Evening' },
+  { time: '10:00 PM', task: 'Light entertainment or casual chat', tag: null, section: 'Night' },
+  { time: '11:30 PM', task: 'Put the phone down and dim the lights', tag: 'sleep', section: 'Night' },
+  { time: '12:00 AM', task: 'Read a few pages or relax — no more screens', tag: null, section: 'Night' },
+  { time: '12:30 AM', task: 'Target sleep — aim for 7–8 hrs before your 9 AM wake-up', tag: 'health', section: 'Night' },
+];
+
+const WEEKEND_ROUTINE = [
+  { time: '9:30 AM',  task: 'Wake up naturally — no alarm on weekends', tag: null, section: 'Morning' },
+  { time: '9:30 AM',  task: 'Freshen up at a relaxed pace', tag: null, section: 'Morning' },
+  { time: '10:00 AM', task: 'Full leisurely breakfast — enjoy a proper meal', tag: 'health', section: 'Morning' },
+  { time: '10:30 AM', task: '30-min morning walk — your weekend exercise session', tag: 'fitness', section: 'Morning' },
+  { time: '11:00 AM', task: 'Personal errands, chores, or grocery run', tag: null, section: 'Mid-Morning' },
+  { time: '12:00 PM', task: 'Free time — scroll, game, or call your GF', tag: null, section: 'Mid-Morning' },
+  { time: '1:00 PM',  task: 'Lunch', tag: 'health', section: 'Afternoon' },
+  { time: '2:00 PM',  task: 'Gaming, social media, and quality time with your GF', tag: null, section: 'Afternoon' },
+  { time: '4:00 PM',  task: '1 hour of skill building — online course, reading, or hobby', tag: 'productivity', section: 'Afternoon' },
+  { time: '5:00 PM',  task: 'Go outside — evening walk or a short outing', tag: 'fitness', section: 'Afternoon' },
+  { time: '7:00 PM',  task: 'Dinner with family', tag: 'health', section: 'Evening' },
+  { time: '8:00 PM',  task: 'Family time, chill, or a favourite show', tag: null, section: 'Evening' },
+  { time: '10:00 PM', task: 'GF call or light entertainment', tag: null, section: 'Evening' },
+  { time: '11:30 PM', task: 'Wind down — reduce screen brightness', tag: 'sleep', section: 'Night' },
+  { time: '12:30 AM', task: "Quick prep for the week — set Monday's top 3 tasks", tag: 'productivity', section: 'Night' },
+  { time: '1:00 AM',  task: 'Sleep — recharge fully for the week ahead', tag: 'health', section: 'Night' },
+];
+
+// ===================== STATE =====================
+// Load instantly from localStorage (cache) so UI is immediate
+let state = JSON.parse(localStorage.getItem('dailyflow_state') || '{}');
+let _fbReady = false; // true once Firebase has loaded at least once
+
+let focusRunning = false;
+let focusSeconds = 0;
+let focusInterval = null;
+let focusTask = '';
+let sessionLog = [];
+
+// ===================== HELPERS =====================
+function getDateKey(d) {
+  return (d || new Date()).toISOString().split('T')[0];
+}
+function getRoutine() {
+  const day = new Date().getDay();
+  return (day === 0 || day === 6) ? WEEKEND_ROUTINE : WEEKDAY_ROUTINE;
+}
+function isWeekend() { const d = new Date().getDay(); return d === 0 || d === 6; }
+
+// Dual-write: localStorage for instant cache, Firebase for cross-device sync
+function saveState() {
+  localStorage.setItem('dailyflow_state', JSON.stringify(state));
+  setSyncStatus('syncing');
+  set(STATE_REF, state)
+    .then(() => setSyncStatus('synced'))
+    .catch(() => setSyncStatus('offline'));
+}
+
+function parseTimeToMinutes(timeStr) {
+  const match = timeStr.match(/(\d+):(\d+)\s*(AM|PM)/i);
+  if (!match) return 0;
+  let h = parseInt(match[1]), m = parseInt(match[2]);
+  const ampm = match[3].toUpperCase();
+  if (ampm === 'AM' && h === 12) h = 0;
+  if (ampm === 'PM' && h !== 12) h += 12;
+  return h * 60 + m;
+}
+
+function getCurrentMinutes() {
+  const now = new Date();
+  return now.getHours() * 60 + now.getMinutes();
+}
+
+function getNowIndex(routine) {
+  const cur = getCurrentMinutes();
+  let nowIdx = -1;
+  for (let i = 0; i < routine.length; i++) {
+    const t = parseTimeToMinutes(routine[i].time);
+    const next = i < routine.length - 1 ? parseTimeToMinutes(routine[i+1].time) : 99999;
+    if (cur >= t && cur < next) nowIdx = i;
+  }
+  return nowIdx;
+}
+
+function formatSecs(s) {
+  const h = Math.floor(s/3600).toString().padStart(2,'0');
+  const m = Math.floor((s%3600)/60).toString().padStart(2,'0');
+  const sec = (s%60).toString().padStart(2,'0');
+  return `${h}:${m}:${sec}`;
+}
+
+function formatFocusTime(secs) {
+  if (secs < 60) return `${secs}s`;
+  if (secs < 3600) return `${Math.floor(secs/60)}m`;
+  return `${Math.floor(secs/3600)}h ${Math.floor((secs%3600)/60)}m`;
+}
+
+function showToast(msg, icon = '✓') {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  document.getElementById('toastIcon').textContent = icon;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function updateHeaderTime() {
+  const now = new Date();
+  document.getElementById('headerTime').textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+}
+
+// ===================== RENDER TODAY =====================
+function renderToday() {
+  const routine = getRoutine();
+  const dateKey = getDateKey();
+  if (!state.checks) state.checks = {};
+  if (!state.checks[dateKey]) state.checks[dateKey] = new Array(routine.length).fill(false);
+  if (state.checks[dateKey].length < routine.length) {
+    // Extend array if needed
+    while (state.checks[dateKey].length < routine.length) state.checks[dateKey].push(false);
+  }
+
+  const checks = state.checks[dateKey];
+  const nowIdx = getNowIndex(routine);
+  const day = new Date();
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  document.getElementById('dayTitle').textContent = days[day.getDay()];
+  document.getElementById('daySubtitle').textContent = isWeekend()
+    ? `Weekend Schedule — ${day.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`
+    : `Workday Schedule — ${day.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`;
+
+  const done = checks.filter(Boolean).length;
+  const total = routine.length;
+  const pct = total ? Math.round((done/total)*100) : 0;
+
+  // Ring
+  const circumference = 213.6;
+  const offset = circumference - (pct / 100) * circumference;
+  document.getElementById('ringProgress').style.strokeDashoffset = offset;
+  document.getElementById('ringPct').textContent = pct + '%';
+  document.getElementById('progressMeta').textContent = `${done} / ${total} tasks`;
+
+  // Stats
+  document.getElementById('statDone').textContent = done;
+  document.getElementById('statRemain').textContent = total - done;
+  const focusSecs = state.todayFocusSecs || 0;
+  document.getElementById('statFocus').textContent = formatFocusTime(focusSecs);
+  document.getElementById('statStreak').textContent = calcStreak();
+
+  // Group by section
+  let sections = {};
+  routine.forEach((item, idx) => {
+    if (!sections[item.section]) sections[item.section] = [];
+    sections[item.section].push({ ...item, idx });
+  });
+
+  let html = '';
+  for (const [sectionName, items] of Object.entries(sections)) {
+    html += `<div class="section-group">
+      <div class="section-label">${sectionName}</div>`;
+    items.forEach(({ time, task, tag, idx }) => {
+      const isDone = checks[idx];
+      const isNow = idx === nowIdx && !isDone;
+      const tagHtml = tag ? `<span class="item-tag tag-${tag}">${tag}</span>` : '';
+      const nowBadge = isNow ? `<span class="now-badge">Now</span>` : '';
+      html += `
+        <div class="routine-item ${isDone ? 'done' : ''} ${isNow ? 'is-now' : ''}" onclick="toggleItem(${idx})">
+          <div class="check-box"><span class="check-icon">✓</span></div>
+          <span class="item-time">${time}</span>
+          <span class="item-task">${task}</span>
+          ${nowBadge}
+          ${tagHtml}
+        </div>`;
     });
-    document.querySelectorAll('.day-panel').forEach(p => p.classList.remove('active'));
-    document.getElementById('panel-'+tab).classList.add('active');
-    updateProgress();
+    html += `</div>`;
   }
+  document.getElementById('routineContainer').innerHTML = html;
+  updateStreak();
+}
 
-  function toggle(row) {
-    row.classList.toggle('done');
-    updateProgress();
-    updateSectionProgress();
+function toggleItem(idx) {
+  const dateKey = getDateKey();
+  if (!state.checks[dateKey]) state.checks[dateKey] = [];
+  state.checks[dateKey][idx] = !state.checks[dateKey][idx];
+  saveState();
+  renderToday();
+  if (state.checks[dateKey][idx]) showToast('Task marked complete!', '✓');
+}
+
+function resetToday() {
+  const dateKey = getDateKey();
+  if (state.checks) state.checks[dateKey] = [];
+  saveState();
+  renderToday();
+  showToast('Day reset!', '↺');
+}
+
+// ===================== STREAK =====================
+function calcStreak() {
+  if (!state.checks) return 0;
+  const routine = getRoutine();
+  let streak = 0;
+  let d = new Date();
+  for (let i = 0; i < 365; i++) {
+    const key = getDateKey(d);
+    const checks = state.checks[key];
+    if (!checks) break;
+    const done = checks.filter(Boolean).length;
+    const total = routine.length;
+    if (total > 0 && done / total >= 0.5) streak++;
+    else if (i > 0) break; // only break after first day (today might be partial)
+    d.setDate(d.getDate() - 1);
   }
+  return streak;
+}
 
-  function resetPanel(tab) {
-    document.querySelectorAll('#panel-'+tab+' .task-row').forEach(r => r.classList.remove('done'));
-    updateProgress();
-    updateSectionProgress();
+function updateStreak() {
+  if (!state.streakData) state.streakData = {};
+  const today = getDateKey();
+  state.streakData[today] = calcStreak();
+  saveState();
+}
+
+// ===================== FOCUS MODE =====================
+function openFocus() {
+  document.getElementById('focusOverlay').classList.add('open');
+  renderSessionLog();
+}
+
+function closeFocus() {
+  if (focusRunning) pauseFocus();
+  document.getElementById('focusOverlay').classList.remove('open');
+}
+
+function setFocusTask() {
+  const input = document.getElementById('focusTaskInput');
+  const val = input.value.trim();
+  if (!val) { showToast('Enter a task name first', '⚠'); return; }
+  focusTask = val;
+  const display = document.getElementById('focusTaskDisplay');
+  display.textContent = val;
+  input.value = '';
+  document.getElementById('focusStatus').textContent = 'Task set — hit play when ready';
+  showToast('Task set! Hit play to start.', '⚡');
+}
+
+function toggleFocus() {
+  if (!focusTask) { showToast('Set a task first!', '⚠'); return; }
+  if (focusRunning) pauseFocus(); else startFocus();
+}
+
+function startFocus() {
+  focusRunning = true;
+  document.getElementById('focusPlayBtn').textContent = '⏸';
+  document.getElementById('focusTimer').classList.add('running');
+  document.getElementById('focusStatus').textContent = 'Focus session in progress...';
+  focusInterval = setInterval(() => {
+    focusSeconds++;
+    document.getElementById('focusTimer').textContent = formatSecs(focusSeconds);
+  }, 1000);
+}
+
+function pauseFocus() {
+  focusRunning = false;
+  clearInterval(focusInterval);
+  document.getElementById('focusPlayBtn').textContent = '▶';
+  document.getElementById('focusTimer').classList.remove('running');
+  document.getElementById('focusStatus').textContent = 'Paused — resume when ready';
+}
+
+function resetFocus() {
+  pauseFocus();
+  focusSeconds = 0;
+  focusTask = '';
+  document.getElementById('focusTimer').textContent = '00:00:00';
+  document.getElementById('focusTaskDisplay').innerHTML = '<span class="placeholder-text">Set a task to begin your session</span>';
+  document.getElementById('focusStatus').textContent = 'Ready — set a task and hit play';
+}
+
+function completeFocusSession() {
+  if (focusSeconds < 5) { showToast('Session too short!', '⚠'); return; }
+  pauseFocus();
+
+  const session = {
+    task: focusTask || 'Focus Session',
+    secs: focusSeconds,
+    date: new Date().toISOString(),
+    dateKey: getDateKey()
+  };
+
+  if (!state.focusSessions) state.focusSessions = [];
+  state.focusSessions.unshift(session);
+  if (!state.totalFocusSecs) state.totalFocusSecs = 0;
+  state.totalFocusSecs += focusSeconds;
+  if (!state.todayFocusSecs) state.todayFocusSecs = 0;
+  state.todayFocusSecs += focusSeconds;
+  saveState();
+
+  showToast(`Session logged: ${formatFocusTime(focusSeconds)}`, '🎯');
+  resetFocus();
+  renderSessionLog();
+  renderToday();
+}
+
+function renderSessionLog() {
+  const sessions = (state.focusSessions || []).slice(0, 10);
+  const el = document.getElementById('sessionLogList');
+  if (!sessions.length) {
+    el.innerHTML = '<div style="color:var(--text-dim);font-size:0.8rem;text-align:center;padding:1rem">No sessions yet this run</div>';
+    return;
   }
+  const today = getDateKey();
+  el.innerHTML = sessions.filter(s => s.dateKey === today).map(s => `
+    <div class="log-entry">
+      <span style="font-size:0.9rem">🎯</span>
+      <span class="log-entry-task">${s.task}</span>
+      <span class="log-entry-time">${formatFocusTime(s.secs)}</span>
+    </div>
+  `).join('') || '<div style="color:var(--text-dim);font-size:0.8rem;text-align:center;padding:1rem">No sessions today</div>';
+}
 
-  function updateProgress() {
-    const panel = document.getElementById('panel-'+curTab);
-    const all  = panel.querySelectorAll('.task-row').length;
-    const done = panel.querySelectorAll('.task-row.done').length;
-    const pct  = all ? Math.round(done/all*100) : 0;
-    document.getElementById('prog-fill').style.width = pct+'%';
-    document.getElementById('prog-label').textContent = done+' of '+all+' done';
-    document.getElementById('prog-pct').textContent   = pct+'%';
-    updateSectionProgress();
+// ===================== STATS PAGE =====================
+function renderStats() {
+  const streak = calcStreak();
+  const totalSecs = state.totalFocusSecs || 0;
+  const sessions = state.focusSessions || [];
+  const allChecks = state.checks || {};
+  let totalDone = 0;
+  Object.values(allChecks).forEach(arr => { totalDone += arr.filter(Boolean).length; });
+
+  document.getElementById('bigBestStreak').textContent = streak;
+  document.getElementById('bigTotalFocus').textContent = `${Math.floor(totalSecs/3600)}h ${Math.floor((totalSecs%3600)/60)}m`;
+  document.getElementById('bigSessions').textContent = sessions.length;
+  document.getElementById('bigTasksDone').textContent = totalDone;
+
+  // Heatmap
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const today = new Date();
+  let heatHtml = '';
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    const key = getDateKey(d);
+    const checks = allChecks[key] || [];
+    const done = checks.filter(Boolean).length;
+    const total = (d.getDay() === 0 || d.getDay() === 6) ? WEEKEND_ROUTINE.length : WEEKDAY_ROUTINE.length;
+    const pct = total ? done / total : 0;
+    let pctLabel = '0';
+    if (pct > 0 && pct < 0.4) pctLabel = 'low';
+    else if (pct >= 0.4 && pct < 0.7) pctLabel = 'mid';
+    else if (pct >= 0.7) pctLabel = 'high';
+    const isToday = i === 0;
+    heatHtml += `
+      <div class="heatmap-day">
+        <div class="heatmap-day-name">${days[d.getDay()]}${isToday ? ' ●' : ''}</div>
+        <div class="heatmap-cell" data-pct="${pctLabel}" title="${Math.round(pct*100)}% complete">
+          ${pct > 0 ? Math.round(pct*100)+'%' : '—'}
+        </div>
+      </div>`;
   }
+  document.getElementById('heatmapGrid').innerHTML = heatHtml;
 
-  function updateSectionProgress() {
-    document.querySelectorAll('.section').forEach(sec => {
-      const rows  = sec.querySelectorAll('.task-row');
-      const dones = sec.querySelectorAll('.task-row.done');
-      const mini  = sec.querySelector('.section-progress-mini');
-      if (mini) mini.textContent = dones.length+'/'+rows.length;
-    });
+  // Focus history
+  const histEl = document.getElementById('focusHistoryList');
+  if (!sessions.length) {
+    histEl.innerHTML = `<div class="no-data"><span class="empty-icon">🎯</span>No focus sessions yet.<br>Open Focus Mode and start one!</div>`;
+    return;
   }
+  histEl.innerHTML = sessions.slice(0,15).map(s => {
+    const d = new Date(s.date);
+    const label = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' ' + d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+    return `<div class="log-entry">
+      <span style="font-size:0.9rem">⚡</span>
+      <span class="log-entry-task">${s.task}</span>
+      <span style="font-size:0.72rem;color:var(--text-dim);margin-left:auto;margin-right:0.5rem">${label}</span>
+      <span class="log-entry-time">${formatFocusTime(s.secs)}</span>
+    </div>`;
+  }).join('');
+}
 
-  // Greeting by time
-  function setGreeting() {
-    const h = new Date().getHours();
-    const g = h<12 ? 'Good morning' : h<17 ? 'Good afternoon' : 'Good evening';
-    document.getElementById('greeting').textContent = g+' — Remote Job • 9 AM–6 PM';
+// ===================== TAB SWITCHING =====================
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', ['today','stats'][i] === tab);
+  });
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(`page-${tab}`).classList.add('active');
+  if (tab === 'stats') renderStats();
+}
+
+// ===================== DAILY RESET =====================
+function checkDailyReset() {
+  const today = getDateKey();
+  if (state.lastDay && state.lastDay !== today) {
+    state.todayFocusSecs = 0;
   }
+  state.lastDay = today;
+  saveState();
+}
 
-  // Auto-switch to weekend on Sat/Sun
-  function autoTab() {
-    const day = new Date().getDay();
-    if (day === 0 || day === 6) switchTab('weekend');
+// ===================== KEYBOARD =====================
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeFocus();
+  if (e.key === ' ' && document.getElementById('focusOverlay').classList.contains('open')) {
+    e.preventDefault();
+    toggleFocus();
   }
+  if (e.key === 'Enter' && document.getElementById('focusTaskInput') === document.activeElement) {
+    setFocusTask();
+  }
+});
 
-  setGreeting();
-  autoTab();
-  updateProgress();
-  updateSectionProgress();
+// ===================== EXPOSE TO HTML (required for type="module") =====================
+window.toggleItem         = toggleItem;
+window.resetToday         = resetToday;
+window.switchTab          = switchTab;
+window.openFocus          = openFocus;
+window.closeFocus         = closeFocus;
+window.toggleFocus        = toggleFocus;
+window.setFocusTask       = setFocusTask;
+window.resetFocus         = resetFocus;
+window.completeFocusSession = completeFocusSession;
+
+// ===================== INIT =====================
+// 1. Render immediately from localStorage cache
+checkDailyReset();
+renderToday();
+updateHeaderTime();
+setSyncStatus('syncing');
+
+// 2. Subscribe to Firebase — updates state whenever DB changes (real-time across devices)
+onValue(STATE_REF, (snapshot) => {
+  if (snapshot.exists()) {
+    const remoteState = snapshot.val();
+    // Merge: remote wins, but preserve any local-only keys not yet pushed
+    state = { ...state, ...remoteState };
+    localStorage.setItem('dailyflow_state', JSON.stringify(state));
+  }
+  _fbReady = true;
+  setSyncStatus('synced');
+  checkDailyReset();
+  renderToday();
+}, (error) => {
+  console.warn('Firebase error:', error);
+  setSyncStatus('offline');
+});
+
+// 3. Refresh "now" badge every 30s
+setInterval(() => {
+  updateHeaderTime();
+  renderToday();
+}, 30000);
+
+// 4. Animate ring on load
+setTimeout(() => { renderToday(); }, 100);
 </script>
 </body>
 </html>
