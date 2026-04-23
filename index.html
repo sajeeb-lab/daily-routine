@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Daily Routine</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #F4F1EC;
+    --surface:   #FFFFFF;
+    --border:    #E8E2D9;
+    --text:      #1C1917;
+    --muted:     #78716C;
+    --subtle:    #A8A29E;
+
+    --amber-bg:  #FFFBEB; --amber-acc: #D97706; --amber-light: #FEF3C7; --amber-border: #FCD34D;
+    --blue-bg:   #EFF6FF; --blue-acc:  #2563EB; --blue-light:  #DBEAFE; --blue-border:  #93C5FD;
+    --teal-bg:   #F0FDF4; --teal-acc:  #059669; --teal-light:  #D1FAE5; --teal-border:  #6EE7B7;
+    --coral-bg:  #FFF7ED; --coral-acc: #EA580C; --coral-light: #FFEDD5; --coral-border: #FDBA74;
+    --violet-bg: #F5F3FF; --violet-acc:#7C3AED; --violet-light:#EDE9FE; --violet-border:#C4B5FD;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 1px 12px rgba(0,0,0,0.06);
+  }
+  .header-inner {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 18px 24px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .header-left h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.3px;
+  }
+  .header-left p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+    font-weight: 400;
+  }
+  .progress-wrap { flex: 1; min-width: 180px; max-width: 260px; }
+  .progress-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+    font-weight: 500;
+  }
+  .progress-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #059669, #10B981);
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    width: 0%;
+  }
+
+  /* ── TABS ── */
+  .tabs-wrap {
+    max-width: 860px;
+    margin: 28px auto 0;
+    padding: 0 24px;
+    display: flex;
+    gap: 8px;
+  }
+  .tab-btn {
+    padding: 10px 24px;
+    border-radius: 99px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.22s;
+  }
+  .tab-btn:hover { border-color: var(--blue-acc); color: var(--blue-acc); }
+  .tab-btn.active {
+    background: var(--text);
+    border-color: var(--text);
+    color: #fff;
+  }
+
+  /* ── MAIN ── */
+  .main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 28px 24px 60px;
+  }
+
+  .day-panel { display: none; }
+  .day-panel.active { display: block; }
+
+  /* ── SECTION ── */
+  .section {
+    margin-bottom: 20px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .section-icon { font-size: 15px; }
+  .section-progress-mini {
+    margin-left: auto;
+    font-size: 10px;
+    font-weight: 500;
+    opacity: 0.75;
+  }
+
+  /* section color schemes */
+  .sec-morning  .section-header { background: var(--amber-light);  color: var(--amber-acc);  border-bottom: 1px solid var(--amber-border); }
+  .sec-work     .section-header { background: var(--blue-light);   color: var(--blue-acc);   border-bottom: 1px solid var(--blue-border); }
+  .sec-lunch    .section-header { background: var(--teal-light);   color: var(--teal-acc);   border-bottom: 1px solid var(--teal-border); }
+  .sec-evening  .section-header { background: var(--coral-light);  color: var(--coral-acc);  border-bottom: 1px solid var(--coral-border); }
+  .sec-night    .section-header { background: var(--violet-light); color: var(--violet-acc); border-bottom: 1px solid var(--violet-border); }
+
+  /* ── TASK ROW ── */
+  .task-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 13px 18px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.14s;
+    user-select: none;
+  }
+  .task-row:last-child { border-bottom: none; }
+  .task-row:hover { background: #FAFAF8; }
+  .task-row.done { opacity: 0.45; }
+  .task-row.done .task-name { text-decoration: line-through; color: var(--muted); }
+
+  .task-check {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    background: transparent;
+  }
+  .task-row.done .task-check {
+    background: #059669;
+    border-color: #059669;
+  }
+  .check-svg { display: none; }
+  .task-row.done .check-svg { display: block; }
+
+  .task-time {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    min-width: 62px;
+    padding-top: 3px;
+    letter-spacing: 0.02em;
+  }
+
+  .task-body { flex: 1; }
+  .task-name { font-size: 14px; font-weight: 400; color: var(--text); line-height: 1.45; }
+
+  .badge {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 99px;
+    letter-spacing: 0.04em;
+  }
+  .badge-health  { background: #D1FAE5; color: #065F46; }
+  .badge-fitness { background: #DCFCE7; color: #166534; }
+  .badge-work    { background: #DBEAFE; color: #1E40AF; }
+  .badge-focus   { background: #EDE9FE; color: #5B21B6; }
+  .badge-prod    { background: #FEF9C3; color: #713F12; }
+  .badge-sleep   { background: #F3E8FF; color: #6B21A8; }
+  .badge-relax   { background: #FFEDD5; color: #9A3412; }
+  .badge-growth  { background: #D1FAE5; color: #065F46; }
+
+  /* ── CURRENT TIME INDICATOR ── */
+  .task-row.current-time {
+    background: #FFFBEB;
+    border-left: 3px solid #D97706;
+  }
+  .task-row.current-time .task-time { color: #D97706; }
+
+  /* ── TIP BOX ── */
+  .tip-box {
+    margin-top: 24px;
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-left: 4px solid #F59E0B;
+    border-radius: 12px;
+    padding: 14px 18px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .tip-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .tip-text { font-size: 13px; color: #78350F; line-height: 1.55; }
+  .tip-text strong { font-weight: 600; }
+
+  /* ── STATS ROW ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    text-align: center;
+  }
+  .stat-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+    font-weight: 500;
+  }
+
+  /* ── RESET BTN ── */
+  .reset-btn {
+    display: block;
+    margin: 20px auto 0;
+    padding: 9px 24px;
+    border: 1.5px solid var(--border);
+    border-radius: 99px;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .reset-btn:hover { border-color: #E53E3E; color: #E53E3E; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .section {
+    animation: fadeSlideIn 0.4s ease both;
+  }
+  .section:nth-child(1) { animation-delay: 0.05s; }
+  .section:nth-child(2) { animation-delay: 0.10s; }
+  .section:nth-child(3) { animation-delay: 0.15s; }
+  .section:nth-child(4) { animation-delay: 0.20s; }
+  .section:nth-child(5) { animation-delay: 0.25s; }
+  .section:nth-child(6) { animation-delay: 0.30s; }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 11px;
+    color: var(--subtle);
+  }
+
+  @media (max-width: 600px) {
+    .header-inner { flex-direction: column; align-items: flex-start; }
+    .progress-wrap { max-width: 100%; width: 100%; }
+    .task-time { min-width: 52px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-left">
+      <h1>My Daily Routine</h1>
+      <p id="greeting">Remote Job &nbsp;•&nbsp; 9 AM – 6 PM &nbsp;•&nbsp; Mon–Fri &amp; Weekends</p>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="prog-label">0 of 0 done</span>
+        <span id="prog-pct">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="prog-fill"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="tabs-wrap">
+  <button class="tab-btn active" onclick="switchTab('weekday')">Mon – Fri &nbsp; Workday</button>
+  <button class="tab-btn" onclick="switchTab('weekend')">Sat – Sun &nbsp; Weekend</button>
+</div>
+
+<main class="main">
+
+  <!-- ── WEEKDAY ── -->
+  <div class="day-panel active" id="panel-weekday">
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-value">9h</div><div class="stat-label">Work hours</div></div>
+      <div class="stat-card"><div class="stat-value">7.5h</div><div class="stat-label">Sleep target</div></div>
+      <div class="stat-card"><div class="stat-value">20m</div><div class="stat-label">Daily walk</div></div>
+      <div class="stat-card"><div class="stat-value">3</div><div class="stat-label">Tea breaks</div></div>
+    </div>
+
+    <div class="section sec-morning">
+      <div class="section-header">
+        <span class="section-icon">☀️</span> Morning
+        <span class="section-progress-mini" id="sp-wd-morning"></span>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">9:00 AM</div>
+        <div class="task-body"><div class="task-name">Wake up and freshen up</div></div>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">9:15 AM</div>
+        <div class="task-body"><div class="task-name">Light breakfast — eggs, toast, or fruit. Please don't skip!</div><span class="badge badge-health">Health tip</span></div>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">9:30 AM</div>
+        <div class="task-body"><div class="task-name">Morning tea or coffee to kickstart the day ☕</div></div>
+      </div>
+    </div>
+
+    <div class="section sec-work">
+      <div class="section-header">
+        <span class="section-icon">💻</span> Work Block 1
+        <span class="section-progress-mini" id="sp-wd-work1"></span>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">9:30 AM</div>
+        <div class="task-body"><div class="task-name">Log in — review emails and write down your top 3 tasks</div><span class="badge badge-work">Pro tip</span></div>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">9:45 AM</div>
+        <div class="task-body"><div class="task-name">Deep focused work — phone away, zero distractions</div><span class="badge badge-focus">Focus mode</span></div>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">11:30 AM</div>
+        <div class="task-body"><div class="task-name">Short tea break + stand up and stretch for 5 minutes</div></div>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">11:45 AM</div>
+        <div class="task-body"><div class="task-name">Second focused work block</div></div>
+      </div>
+    </div>
+
+    <div class="section sec-lunch">
+      <div class="section-header">
+        <span class="section-icon">🥗</span> Lunch Break
+        <span class="section-progress-mini" id="sp-wd-lunch"></span>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">1:00 PM</div>
+        <div class="task-body"><div class="task-name">Lunch — proper meal, step completely away from the screen</div><span class="badge badge-health">Health tip</span></div>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">1:30 PM</div>
+        <div class="task-body"><div class="task-name">20-min walk outside — your only exercise for the day, make it count</div><span class="badge badge-fitness">Fitness</span></div>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">1:50 PM</div>
+        <div class="task-body"><div class="task-name">Back to desk — quick review of afternoon task list</div></div>
+      </div>
+    </div>
+
+    <div class="section sec-work">
+      <div class="section-header">
+        <span class="section-icon">💻</span> Work Block 2
+        <span class="section-progress-mini" id="sp-wd-work2"></span>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">2:00 PM</div>
+        <div class="task-body"><div class="task-name">Afternoon work — meetings, calls, and collaborative tasks</div></div>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">3:30 PM</div>
+        <div class="task-body"><div class="task-name">Tea or coffee break — 10 minutes away from the screen ☕</div></div>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">3:40 PM</div>
+        <div class="task-body"><div class="task-name">Final focused push — wrap up all deliverables</div></div>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">5:45 PM</div>
+        <div class="task-body"><div class="task-name">Review what you completed, jot down tomorrow's priorities</div><span class="badge badge-prod">Productivity</span></div>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">6:00 PM</div>
+        <div class="task-body"><div class="task-name">Log off — close the laptop. Work is done for today! 🎉</div></div>
+      </div>
+    </div>
+
+    <div class="section sec-evening">
+      <div class="section-header">
+        <span class="section-icon">🌇</span> Evening
+        <span class="section-progress-mini" id="sp-wd-evening"></span>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">6:00 PM</div>
+        <div class="task-body"><div class="task-name">Change clothes and freshen up — mentally signal the end of work</div></div>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">6:30 PM</div>
+        <div class="task-body"><div class="task-name">Dinner with family</div></div>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">7:15 PM</div>
+        <div class="task-body"><div class="task-name">Free time — call your GF, gaming, or browse social media</div><span class="badge badge-relax">You earned it</span></div>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">9:30 PM</div>
+        <div class="task-body"><div class="task-name">Start winding down — lower your screen brightness</div><span class="badge badge-sleep">Sleep tip</span></div>
+      </div>
+    </div>
+
+    <div class="section sec-night">
+      <div class="section-header">
+        <span class="section-icon">🌙</span> Night
+        <span class="section-progress-mini" id="sp-wd-night"></span>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">10:00 PM</div>
+        <div class="task-body"><div class="task-name">Light entertainment or casual chat</div></div>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">11:30 PM</div>
+        <div class="task-body"><div class="task-name">Put the phone down and dim the lights</div><span class="badge badge-sleep">Sleep tip</span></div>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">12:00 AM</div>
+        <div class="task-body"><div class="task-name">Read a few pages or just relax — no more screens</div></div>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">12:30 AM</div>
+        <div class="task-body"><div class="task-name">Target sleep time — aim for 7–8 hrs before your 9 AM wake-up</div><span class="badge badge-health">Health tip</span></div>
+      </div>
+    </div>
+
+    <div class="tip-box">
+      <div class="tip-icon">💡</div>
+      <div class="tip-text"><strong>Breakfast reminder:</strong> Since you skip breakfast and sleep around 1 AM, your body goes 12+ hours without fuel. Even just eggs and toast takes 10 minutes and will noticeably boost your energy and focus during work hours.</div>
+    </div>
+    <button class="reset-btn" onclick="resetPanel('weekday')">Reset all tasks</button>
+  </div>
+
+
+  <!-- ── WEEKEND ── -->
+  <div class="day-panel" id="panel-weekend">
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-value">2</div><div class="stat-label">Days off</div></div>
+      <div class="stat-card"><div class="stat-value">30m</div><div class="stat-label">Morning walk</div></div>
+      <div class="stat-card"><div class="stat-value">1h</div><div class="stat-label">Skill building</div></div>
+      <div class="stat-card"><div class="stat-value">8h</div><div class="stat-label">Sleep target</div></div>
+    </div>
+
+    <div class="section sec-morning">
+      <div class="section-header">
+        <span class="section-icon">☀️</span> Morning
+        <span class="section-progress-mini" id="sp-we-morning"></span>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">9:30 AM</div>
+        <div class="task-body"><div class="task-name">Wake up naturally — no alarm on weekends</div></div>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">9:30 AM</div>
+        <div class="task-body"><div class="task-name">Freshen up at a relaxed pace</div></div>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">10:00 AM</div>
+        <div class="task-body"><div class="task-name">Full leisurely breakfast — enjoy a proper meal with tea ☕</div><span class="badge badge-health">Health tip</span></div>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">10:30 AM</div>
+        <div class="task-body"><div class="task-name">30-min morning walk outside — your weekend exercise</div><span class="badge badge-fitness">Fitness</span></div>
+      </div>
+    </div>
+
+    <div class="section sec-work">
+      <div class="section-header">
+        <span class="section-icon">🛒</span> Mid-Morning
+        <span class="section-progress-mini" id="sp-we-midmorning"></span>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">11:00 AM</div>
+        <div class="task-body"><div class="task-name">Personal errands, chores, or grocery run</div></div>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">12:00 PM</div>
+        <div class="task-body"><div class="task-name">Free time — scroll, game, or call your GF</div><span class="badge badge-relax">Relax</span></div>
+      </div>
+    </div>
+
+    <div class="section sec-lunch">
+      <div class="section-header">
+        <span class="section-icon">🎮</span> Afternoon
+        <span class="section-progress-mini" id="sp-we-afternoon"></span>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">1:00 PM</div>
+        <div class="task-body"><div class="task-name">Lunch</div></div>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">2:00 PM</div>
+        <div class="task-body"><div class="task-name">Gaming, social media, and quality time with your GF</div></div>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">4:00 PM</div>
+        <div class="task-body"><div class="task-name">1 hour of skill building — online course, reading, or a new hobby</div><span class="badge badge-growth">Growth</span></div>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">5:00 PM</div>
+        <div class="task-body"><div class="task-name">Go outside — evening walk or a short outing</div><span class="badge badge-fitness">Fitness</span></div>
+      </div>
+    </div>
+
+    <div class="section sec-evening">
+      <div class="section-header">
+        <span class="section-icon">🌇</span> Evening
+        <span class="section-progress-mini" id="sp-we-evening"></span>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">7:00 PM</div>
+        <div class="task-body"><div class="task-name">Dinner with family</div></div>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">8:00 PM</div>
+        <div class="task-body"><div class="task-name">Family time, chill, or a favourite show</div></div>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">10:00 PM</div>
+        <div class="task-body"><div class="task-name">GF call or light entertainment</div></div>
+      </div>
+    </div>
+
+    <div class="section sec-night">
+      <div class="section-header">
+        <span class="section-icon">🌙</span> Night
+        <span class="section-progress-mini" id="sp-we-night"></span>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">11:30 PM</div>
+        <div class="task-body"><div class="task-name">Wind down — reduce screen brightness</div><span class="badge badge-sleep">Sleep tip</span></div>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">12:30 AM</div>
+        <div class="task-body"><div class="task-name">Quick prep for the week — set Monday's top 3 tasks</div><span class="badge badge-prod">Productivity</span></div>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="task-check"><svg class="check-svg" width="10" height="8" viewBox="0 0 10 8"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+        <div class="task-time">1:00 AM</div>
+        <div class="task-body"><div class="task-name">Sleep — recharge fully for the week ahead 😴</div><span class="badge badge-health">Health tip</span></div>
+      </div>
+    </div>
+
+    <div class="tip-box">
+      <div class="tip-icon">💡</div>
+      <div class="tip-text"><strong>Weekend goal:</strong> Use Saturday and Sunday to recharge, but keep some structure. The 1-hour skill building slot and morning walk will compound over time into massive personal growth — even if it doesn't feel like much right now.</div>
+    </div>
+    <button class="reset-btn" onclick="resetPanel('weekend')">Reset all tasks</button>
+  </div>
+
+</main>
+
+<footer class="footer">
+  Built just for you &nbsp;•&nbsp; Remote Job Holder &nbsp;•&nbsp; 9–6 Mon–Fri
+</footer>
+
+<script>
+  let curTab = 'weekday';
+
+  function switchTab(tab) {
+    curTab = tab;
+    document.querySelectorAll('.tab-btn').forEach((b,i) => {
+      b.classList.toggle('active', (i===0&&tab==='weekday')||(i===1&&tab==='weekend'));
+    });
+    document.querySelectorAll('.day-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-'+tab).classList.add('active');
+    updateProgress();
+  }
+
+  function toggle(row) {
+    row.classList.toggle('done');
+    updateProgress();
+    updateSectionProgress();
+  }
+
+  function resetPanel(tab) {
+    document.querySelectorAll('#panel-'+tab+' .task-row').forEach(r => r.classList.remove('done'));
+    updateProgress();
+    updateSectionProgress();
+  }
+
+  function updateProgress() {
+    const panel = document.getElementById('panel-'+curTab);
+    const all  = panel.querySelectorAll('.task-row').length;
+    const done = panel.querySelectorAll('.task-row.done').length;
+    const pct  = all ? Math.round(done/all*100) : 0;
+    document.getElementById('prog-fill').style.width = pct+'%';
+    document.getElementById('prog-label').textContent = done+' of '+all+' done';
+    document.getElementById('prog-pct').textContent   = pct+'%';
+    updateSectionProgress();
+  }
+
+  function updateSectionProgress() {
+    document.querySelectorAll('.section').forEach(sec => {
+      const rows  = sec.querySelectorAll('.task-row');
+      const dones = sec.querySelectorAll('.task-row.done');
+      const mini  = sec.querySelector('.section-progress-mini');
+      if (mini) mini.textContent = dones.length+'/'+rows.length;
+    });
+  }
+
+  // Greeting by time
+  function setGreeting() {
+    const h = new Date().getHours();
+    const g = h<12 ? 'Good morning' : h<17 ? 'Good afternoon' : 'Good evening';
+    document.getElementById('greeting').textContent = g+' — Remote Job • 9 AM–6 PM';
+  }
+
+  // Auto-switch to weekend on Sat/Sun
+  function autoTab() {
+    const day = new Date().getDay();
+    if (day === 0 || day === 6) switchTab('weekend');
+  }
+
+  setGreeting();
+  autoTab();
+  updateProgress();
+  updateSectionProgress();
+</script>
+</body>
+</html>
